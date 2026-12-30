@@ -1,0 +1,1424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Предсказание от Уробороса</title>
+  <style>
+    /* Основной: Schueler SuperHyperXP Plus — названия карт, акценты
+       Второстепенный: Shelley Volants — предсказания и пояснения */
+    @font-face {
+      font-family: 'Schueler SuperHyperXP Plus';
+      src: local('Schueler SuperHyperXP Plus'),
+           local('SchuelerSuperHyperXPPlus'),
+           url('SchuelerSuperHyperXPPlus.woff2') format('woff2'),
+           url('SchuelerSuperHyperXPPlus.woff') format('woff'),
+           url('SchuelerSuperHyperXPPlus.ttf') format('truetype'),
+           url('Schueler SuperHyperXP Plus.ttf') format('truetype');
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Shelley Volants';
+      src: local('Shelley Volants'),
+           local('Shelley Volante'),
+           local('ShelleyVolants'),
+           local('ShelleyVolante'),
+           url('ShelleyVolants.woff2') format('woff2'),
+           url('ShelleyVolants.woff') format('woff'),
+           url('ShelleyVolants.ttf') format('truetype'),
+           url('Shelley Volants.ttf') format('truetype'),
+           url('ShelleyVolante.woff2') format('woff2'),
+           url('ShelleyVolante.ttf') format('truetype');
+      font-display: swap;
+    }
+
+    :root {
+      --accent: #39ff14;
+      --accent-dim: #1a8a0a;
+      --gold: #a8ff3a;
+      --text: #d8ffe0;
+      --muted: rgba(216, 255, 224, 0.55);
+      --panel-border: rgba(57, 255, 20, 0.25);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      /* Главное: названия карт, заголовки, кнопки, счётчики */
+      --font-main: 'Schueler SuperHyperXP Plus', 'Cinzel', 'Segoe UI', sans-serif;
+      /* Второстепенное: тексты предсказаний, подсказки, описания */
+      --font-sec: 'Shelley Volants', 'Shelley Volante', 'Cormorant Garamond', Georgia, serif;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { height: 100%; overflow: hidden; }
+
+    body {
+      background: #030504;
+      color: var(--text);
+      font-family: var(--font-sec);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ===== SKY ===== */
+    .sky {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden;
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 30%, rgba(20, 60, 40, 0.35) 0%, transparent 55%),
+        radial-gradient(ellipse 70% 45% at 80% 20%, rgba(30, 40, 80, 0.25) 0%, transparent 50%),
+        radial-gradient(ellipse 60% 40% at 70% 80%, rgba(40, 20, 60, 0.2) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 15%, #0a1a12 0%, transparent 45%),
+        radial-gradient(ellipse at 85% 75%, #081410 0%, transparent 40%),
+        linear-gradient(180deg, #040a08 0%, #020403 100%);
+    }
+    .sky::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(circle at 15% 60%, rgba(57, 255, 20, 0.04) 0%, transparent 25%),
+        radial-gradient(circle at 88% 40%, rgba(100, 140, 255, 0.06) 0%, transparent 22%),
+        radial-gradient(circle at 50% 90%, rgba(180, 80, 255, 0.05) 0%, transparent 30%);
+      pointer-events: none;
+      animation: nebulaPulse 12s ease-in-out infinite alternate;
+    }
+    @keyframes nebulaPulse {
+      from { opacity: 0.6; }
+      to { opacity: 1; }
+    }
+    .cosmic-glow {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(40px);
+      opacity: 0.15;
+    }
+    .cosmic-glow.g1 {
+      width: 180px; height: 180px;
+      background: radial-gradient(circle, #39ff14, transparent 70%);
+      top: 18%; left: 10%;
+      animation: drift1 20s ease-in-out infinite alternate;
+    }
+    .cosmic-glow.g2 {
+      width: 220px; height: 220px;
+      background: radial-gradient(circle, #4a6aff, transparent 70%);
+      top: 55%; right: 8%;
+      animation: drift2 25s ease-in-out infinite alternate;
+    }
+    .cosmic-glow.g3 {
+      width: 140px; height: 140px;
+      background: radial-gradient(circle, #c44dff, transparent 70%);
+      bottom: 20%; left: 40%;
+      animation: drift1 18s ease-in-out infinite alternate-reverse;
+    }
+    @keyframes drift1 {
+      from { transform: translate(0, 0); }
+      to { transform: translate(30px, -20px); }
+    }
+    @keyframes drift2 {
+      from { transform: translate(0, 0); }
+      to { transform: translate(-25px, 15px); }
+    }
+    .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+    .constellation {
+      position: absolute; pointer-events: none; opacity: 0.7;
+      filter: drop-shadow(0 0 5px rgba(57, 255, 20, 0.4));
+    }
+    .constellation svg { width: 100%; height: 100%; overflow: visible; }
+    .c-star {
+      fill: #c8ff6a;
+      filter: drop-shadow(0 0 4px #39ff14);
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: constTwinkle 2.8s ease-in-out infinite;
+    }
+    .c-star:nth-child(odd) { animation-delay: 0.4s; }
+    .c-star:nth-child(3n) { animation-delay: 1.1s; }
+    .c-star:nth-child(4n) { animation-delay: 1.8s; }
+    @keyframes constTwinkle {
+      0%, 100% { opacity: 0.4; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .c-line {
+      stroke: rgba(57, 255, 20, 0.4); stroke-width: 1.2; fill: none;
+      stroke-linecap: round; stroke-linejoin: round;
+    }
+
+    .const-wave { top: 5%; left: 2%; width: 140px; height: 140px; }
+    .const-tram { top: 18%; right: 6%; width: 130px; height: 110px; }
+    .const-kmv { bottom: 28%; left: 3%; width: 120px; height: 120px; }
+    .const-pgshso { bottom: 32%; right: 20%; width: 110px; height: 90px; }
+    @media (min-width: 700px) {
+      .const-wave { width: 190px; height: 190px; left: 5%; }
+      .const-tram { width: 170px; height: 140px; right: 10%; top: 20%; }
+      .const-kmv { width: 150px; height: 150px; left: 6%; }
+      .const-pgshso { width: 140px; height: 110px; right: 18%; }
+    }
+
+    /* ===== TOPBAR ===== */
+    .topbar {
+      position: relative; z-index: 30; flex-shrink: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 4px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--panel-border);
+      background: rgba(5, 12, 8, 0.78); backdrop-filter: blur(10px);
+    }
+    .topbar-brand {
+      font-family: var(--font-main);
+      font-size: clamp(0.95rem, 4.2vw, 1.25rem);
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      text-align: center;
+      text-shadow: 0 0 18px rgba(57, 255, 20, 0.25);
+    }
+    .topbar-hint {
+      font-family: var(--font-sec);
+      font-size: clamp(0.85rem, 3.2vw, 1rem);
+      letter-spacing: 0.02em;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* ===== MAIN (full width) ===== */
+    .main {
+      position: relative; z-index: 10;
+      flex: 1; display: flex; flex-direction: column;
+      min-height: 0; overflow: hidden;
+    }
+
+    .deck-section {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      min-height: 0; padding: 8px 0; position: relative;
+    }
+    .deck-hint {
+      font-family: var(--font-sec); font-size: 0.78rem;
+      letter-spacing: 0.04em; color: var(--muted);
+      margin-bottom: 8px; opacity: 0.85;
+    }
+
+    .carousel-wrap {
+      width: 100%; height: 340px; position: relative;
+      perspective: 1100px; overflow: hidden; touch-action: none;
+    }
+    @media (min-height: 700px) { .carousel-wrap { height: 400px; } }
+    @media (min-height: 850px) { .carousel-wrap { height: 440px; } }
+
+    .carousel {
+      position: absolute; left: 50%; top: 50%;
+      width: 0; height: 0; transform-style: preserve-3d;
+    }
+
+    .carousel-card {
+      position: absolute;
+      width: 118px; height: 186px;
+      margin-left: -59px; margin-top: -93px;
+      border-radius: 9px; overflow: hidden;
+      border: 1.5px solid rgba(57, 255, 20, 0.35);
+      background: #0a1210;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5), 0 0 14px rgba(57,255,20,0.12);
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      cursor: pointer;
+    }
+    @media (min-width: 400px) {
+      .carousel-card { width: 132px; height: 208px; margin-left: -66px; margin-top: -104px; }
+    }
+    @media (min-height: 750px) {
+      .carousel-card { width: 140px; height: 220px; margin-left: -70px; margin-top: -110px; }
+    }
+    .carousel-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      display: block; pointer-events: none; user-select: none;
+    }
+    .carousel-card.open {
+      border-color: rgba(168, 255, 58, 0.75);
+      box-shadow: 0 8px 28px rgba(0,0,0,0.45), 0 0 22px rgba(57,255,20,0.4);
+    }
+    .carousel-card.locked { cursor: default; }
+    .carousel-card .lock-badge {
+      position: absolute; bottom: 5px; left: 50%;
+      transform: translateX(-50%); font-size: 0.85rem; opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* ===== FLOATING DECK BUTTON (side) ===== */
+    .deck-fab {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 40;
+      width: 64px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+    .deck-fab-stack {
+      position: relative;
+      width: 48px;
+      height: 68px;
+    }
+    .deck-fab-stack .fab-card {
+      position: absolute;
+      left: 0; top: 0;
+      width: 44px; height: 64px;
+      border-radius: 5px;
+      border: 1px solid rgba(57, 255, 20, 0.4);
+      background: #0a1210;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .deck-fab-stack .fab-card img {
+      width: 100%; height: 100%; object-fit: cover;
+      filter: brightness(0.7);
+    }
+    .deck-fab-stack .fab-card:nth-child(1) { transform: rotate(-6deg) translate(-3px, 2px); z-index: 1; }
+    .deck-fab-stack .fab-card:nth-child(2) { transform: rotate(4deg) translate(3px, -1px); z-index: 2; }
+    .deck-fab-stack .fab-card:nth-child(3) {
+      transform: rotate(0); z-index: 3;
+      border-color: rgba(168, 255, 58, 0.55);
+      box-shadow: 0 0 12px rgba(57, 255, 20, 0.25);
+    }
+    .deck-fab-count {
+      font-family: var(--font-main);
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      color: var(--text);
+      background: rgba(6, 14, 10, 0.9);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 3px 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+    }
+    .deck-fab-count span {
+      color: var(--accent);
+      text-shadow: 0 0 8px rgba(57, 255, 20, 0.4);
+    }
+    .deck-fab:active .deck-fab-stack { transform: scale(0.94); }
+    .deck-fab:active .deck-fab-count { border-color: var(--accent); }
+
+    /* ===== BOTTOM ===== */
+    .bottom-panel {
+      flex-shrink: 0;
+      padding: 12px 14px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--panel-border);
+      background: rgba(6, 12, 8, 0.88);
+      backdrop-filter: blur(12px);
+    }
+    .welcome-block { text-align: center; }
+    .welcome-title {
+      font-family: var(--font-main); font-size: 0.95rem;
+      letter-spacing: 0.06em; color: var(--text); margin-bottom: 4px;
+    }
+    .welcome-text {
+      font-family: var(--font-sec); font-size: 1rem;
+      line-height: 1.35; color: var(--muted); margin-bottom: 12px;
+    }
+    .draw-btn {
+      display: block; width: 100%; max-width: 320px; margin: 0 auto;
+      font-family: var(--font-main); font-size: 0.85rem; letter-spacing: 0.1em;
+      padding: 13px 16px; text-transform: uppercase; cursor: pointer;
+      background: linear-gradient(180deg, #1a3a18 0%, #0d2010 100%);
+      color: var(--text); border: 1px solid rgba(57, 255, 20, 0.45);
+      border-radius: 6px; box-shadow: 0 0 16px rgba(57, 255, 20, 0.12);
+    }
+    .draw-btn:active:not(:disabled) { transform: scale(0.98); }
+    .draw-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .timer-info {
+      margin-top: 8px; text-align: center;
+      font-family: var(--font-main); font-size: 0.72rem;
+      letter-spacing: 0.06em; color: var(--gold); display: none;
+    }
+    .timer-info.visible { display: block; }
+
+    .result-compact { display: none; text-align: center; animation: fadeUp 0.4s ease; }
+    .result-compact.visible { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .result-compact .rc-name {
+      font-family: var(--font-main); font-size: 1.05rem;
+      letter-spacing: 0.06em; color: var(--gold); margin-bottom: 6px;
+    }
+    .result-compact .rc-text {
+      font-family: var(--font-sec); font-size: 1.1rem;
+      line-height: 1.45; color: var(--text); margin-bottom: 8px;
+    }
+    .result-compact .rc-hint {
+      font-family: var(--font-sec); font-size: 0.85rem;
+      color: var(--muted); margin-bottom: 8px;
+    }
+    .hide-result-btn {
+      font-family: var(--font-main); font-size: 0.7rem; letter-spacing: 0.1em;
+      padding: 9px 18px; background: transparent; color: var(--muted);
+      border: 1px solid var(--panel-border); border-radius: 4px;
+      cursor: pointer; text-transform: uppercase;
+    }
+
+    /* ===== COLLECTION PANEL (slide from right) ===== */
+    .collection-overlay {
+      position: fixed; inset: 0; z-index: 80;
+      background: rgba(2, 6, 4, 0.55);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .collection-overlay.visible {
+      opacity: 1; pointer-events: auto;
+    }
+
+    .collection-panel {
+      position: fixed;
+      top: 0; right: 0; bottom: 0;
+      width: min(300px, 82vw);
+      z-index: 85;
+      background: rgba(6, 12, 8, 0.97);
+      border-left: 1px solid var(--panel-border);
+      backdrop-filter: blur(16px);
+      display: flex; flex-direction: column;
+      transform: translateX(105%);
+      transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+      box-shadow: -12px 0 40px rgba(0,0,0,0.5);
+    }
+    .collection-overlay.visible + .collection-panel,
+    .collection-panel.open {
+      transform: translateX(0);
+    }
+
+    .collection-header {
+      flex-shrink: 0;
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid var(--panel-border);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .collection-title {
+      font-family: var(--font-main); font-size: 0.95rem;
+      letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase;
+    }
+    .collection-count {
+      font-family: var(--font-main); font-size: 0.9rem; color: var(--muted);
+    }
+    .collection-count span { color: var(--accent); }
+    .collection-close {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 1px solid var(--panel-border); background: transparent;
+      color: var(--muted); font-size: 1.2rem; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .collection-close:active { border-color: var(--accent); color: var(--text); }
+
+    .collection-progress {
+      height: 3px; margin: 0 16px 10px;
+      background: rgba(57, 255, 20, 0.12); border-radius: 2px; overflow: hidden;
+    }
+    .collection-progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+      border-radius: 2px; transition: width 0.45s ease;
+    }
+
+    .collection-list {
+      flex: 1; overflow-y: auto; padding: 8px 12px calc(16px + var(--safe-bottom));
+      display: flex; flex-direction: column; gap: 8px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(57,255,20,0.25) transparent;
+    }
+
+    .coll-item {
+      display: flex; gap: 12px; align-items: center;
+      padding: 8px; border-radius: 8px;
+      border: 1px solid rgba(57, 255, 20, 0.12);
+      background: rgba(8, 16, 12, 0.6);
+      cursor: default; transition: border-color 0.2s, background 0.2s;
+    }
+    .coll-item.open {
+      cursor: pointer;
+      border-color: rgba(168, 255, 58, 0.3);
+    }
+    .coll-item.open:active {
+      background: rgba(57, 255, 20, 0.08);
+      border-color: rgba(168, 255, 58, 0.55);
+    }
+    .coll-thumb {
+      width: 44px; height: 68px; flex-shrink: 0;
+      border-radius: 4px; overflow: hidden;
+      border: 1px solid rgba(57, 255, 20, 0.25);
+      background: #0a1210;
+    }
+    .coll-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .coll-thumb .thumb-lock {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; color: var(--muted);
+      background: rgba(4, 10, 6, 0.5);
+    }
+    .coll-info { flex: 1; min-width: 0; }
+    .coll-name {
+      font-family: var(--font-main); font-size: 0.85rem;
+      letter-spacing: 0.04em; color: var(--gold); margin-bottom: 2px;
+    }
+    .coll-item.locked .coll-name { color: var(--muted); }
+    .coll-roman {
+      font-family: var(--font-sec); font-size: 0.8rem;
+      color: var(--muted); letter-spacing: 0.04em;
+    }
+    .coll-status {
+      font-family: var(--font-sec); font-size: 0.75rem;
+      letter-spacing: 0.02em; margin-top: 4px;
+    }
+    .coll-status.open-s { color: var(--accent); }
+    .coll-status.locked-s { color: var(--muted); opacity: 0.7; }
+
+    /* ===== MODAL ===== */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 4, 0.92);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 20px 18px calc(24px + var(--safe-bottom));
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .modal-overlay.visible { opacity: 1; pointer-events: auto; }
+    .modal-card {
+      width: min(70vw, 260px); aspect-ratio: 2 / 3.15;
+      border-radius: 12px; overflow: hidden;
+      border: 2px solid rgba(168, 255, 58, 0.5);
+      box-shadow: 0 0 40px rgba(57, 255, 20, 0.3), 0 20px 50px rgba(0,0,0,0.6);
+      background: #0a1210;
+      transform: scale(0.88) translateY(16px);
+      transition: transform 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+      flex-shrink: 0;
+    }
+    .modal-overlay.visible .modal-card { transform: scale(1) translateY(0); }
+    .modal-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .modal-card .placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: var(--gold);
+    }
+    .modal-info {
+      margin-top: 18px; text-align: center; max-width: 340px; width: 100%;
+      transform: translateY(10px); opacity: 0;
+      transition: all 0.35s ease 0.06s;
+    }
+    .modal-overlay.visible .modal-info { transform: translateY(0); opacity: 1; }
+    .modal-name {
+      font-family: var(--font-main); font-size: 1.25rem;
+      letter-spacing: 0.08em; color: var(--gold); margin-bottom: 3px;
+    }
+    .modal-roman {
+      font-family: var(--font-sec); font-size: 0.75rem;
+      letter-spacing: 0.15em; color: var(--muted); margin-bottom: 12px;
+    }
+    .modal-text {
+      font-family: var(--font-sec); font-size: 1.15rem;
+      line-height: 1.5; color: var(--text); margin-bottom: 18px;
+    }
+    .modal-close {
+      font-family: var(--font-main); font-size: 0.78rem; letter-spacing: 0.12em;
+      padding: 11px 26px; background: transparent; color: var(--muted);
+      border: 1px solid var(--panel-border); border-radius: 6px;
+      cursor: pointer; text-transform: uppercase;
+      width: 100%; max-width: 180px;
+    }
+    .modal-close:active { border-color: var(--accent); color: var(--text); }
+    .status-toast {
+      position: fixed;
+      bottom: calc(110px + var(--safe-bottom));
+      left: 50%; transform: translateX(-50%);
+      font-family: var(--font-main); font-size: 0.78rem; letter-spacing: 0.08em;
+      padding: 10px 20px;
+      background: rgba(8, 16, 12, 0.95);
+      border: 1px solid var(--panel-border); border-radius: 6px;
+      color: var(--accent); opacity: 0; pointer-events: none;
+      transition: opacity 0.35s; z-index: 90; white-space: nowrap;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .status-toast.visible { opacity: 1; }
+
+    .particles {
+      position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden;
+    }
+    .particle {
+      position: absolute; width: 3px; height: 3px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 6px var(--accent); opacity: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky">
+    <canvas id="stars"></canvas>
+    <div class="cosmic-glow g1"></div>
+    <div class="cosmic-glow g2"></div>
+    <div class="cosmic-glow g3"></div>
+
+    <div class="constellation const-wave">
+      <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
+        <path class="c-line" d="M28,105 C22,85 28,60 48,42 C68,24 95,22 118,38 C138,52 145,78 138,100 C130,122 105,135 82,132 C62,130 48,118 42,102 C38,90 42,78 52,72 C62,66 75,68 82,78 C88,86 86,96 78,100 C70,104 62,100 60,92 C58,86 62,82 68,82 C72,82 74,86 72,90"/>
+        <path class="c-line" d="M40,95 C36,78 42,58 58,48 C78,35 105,40 118,58 C128,72 128,92 115,105 C102,118 80,120 65,112 C52,105 48,92 52,84 C56,76 68,74 74,82"/>
+        <path class="c-line" d="M70,88 C68,78 74,70 84,70 C94,70 100,78 98,88 C96,96 88,100 80,96 C74,93 72,88 74,84"/>
+        <path class="c-line" d="M100,55 C108,42 122,40 130,50 C136,58 132,68 122,70"/>
+        <circle class="c-star" cx="30" cy="100" r="2.2"/><circle class="c-star" cx="32" cy="70" r="2"/>
+        <circle class="c-star" cx="48" cy="42" r="2.5"/><circle class="c-star" cx="78" cy="25" r="2.2"/>
+        <circle class="c-star" cx="112" cy="32" r="2.6"/><circle class="c-star" cx="138" cy="55" r="2.3"/>
+        <circle class="c-star" cx="142" cy="88" r="2"/><circle class="c-star" cx="128" cy="118" r="2.4"/>
+        <circle class="c-star" cx="95" cy="133" r="2.2"/><circle class="c-star" cx="58" cy="125" r="2"/>
+        <circle class="c-star" cx="95" cy="72" r="2.8"/><circle class="c-star" cx="82" cy="98" r="2.3"/>
+        <circle class="c-star" cx="68" cy="88" r="1.8"/><circle class="c-star" cx="125" cy="55" r="2"/>
+      </svg>
+    </div>
+
+    <div class="constellation const-tram">
+      <svg viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg">
+        <rect class="c-line" x="30" y="38" width="80" height="42" rx="4"/>
+        <line class="c-line" x1="48" y1="38" x2="48" y2="80"/>
+        <line class="c-line" x1="70" y1="38" x2="70" y2="80"/>
+        <line class="c-line" x1="92" y1="38" x2="92" y2="80"/>
+        <line class="c-line" x1="35" y1="38" x2="35" y2="22"/>
+        <line class="c-line" x1="35" y1="22" x2="70" y2="12"/>
+        <line class="c-line" x1="70" y1="12" x2="105" y2="22"/>
+        <line class="c-line" x1="105" y1="22" x2="105" y2="38"/>
+        <line class="c-line" x1="28" y1="80" x2="112" y2="80"/>
+        <circle class="c-line" cx="48" cy="92" r="9"/><circle class="c-line" cx="92" cy="92" r="9"/>
+        <polyline class="c-line" points="100,50 118,28 132,55"/>
+        <line class="c-line" x1="15" y1="102" x2="125" y2="102"/>
+        <circle class="c-star" cx="70" cy="12" r="2.8"/><circle class="c-star" cx="35" cy="22" r="2"/>
+        <circle class="c-star" cx="105" cy="22" r="2"/><circle class="c-star" cx="70" cy="58" r="2.6"/>
+        <circle class="c-star" cx="48" cy="92" r="2.5"/><circle class="c-star" cx="92" cy="92" r="2.5"/>
+        <circle class="c-star" cx="30" cy="50" r="2.2"/><circle class="c-star" cx="110" cy="50" r="2.2"/>
+        <circle class="c-star" cx="118" cy="28" r="2"/>
+      </svg>
+    </div>
+
+    <div class="constellation const-kmv">
+      <svg viewBox="0 0 150 150" xmlns="http://www.w3.org/2000/svg">
+        <g transform="rotate(-8 75 75)">
+          <rect class="c-line" x="54" y="54" width="42" height="42" rx="2"/>
+          <rect class="c-line" x="61" y="61" width="28" height="28" rx="1"/>
+          <rect class="c-line" x="68" y="68" width="14" height="14" rx="1"/>
+        </g>
+        <path class="c-line" d="M75,8 C62,22 58,35 58,45 C58,58 66,66 75,66 C84,66 92,58 92,45 C92,35 88,22 75,8"/>
+        <path class="c-line" d="M140,82 C125,70 112,66 102,68 C90,70 84,80 86,90 C88,100 98,106 110,102 C120,99 132,92 140,82"/>
+        <path class="c-line" d="M72,142 C58,128 54,114 56,104 C58,92 68,86 78,88 C88,90 94,100 92,112 C90,122 84,134 72,142"/>
+        <path class="c-line" d="M10,68 C24,56 38,52 48,54 C60,56 66,66 64,76 C62,86 52,92 40,88 C30,85 18,78 10,68"/>
+        <path class="c-line" d="M92,30 Q115,40 128,62" opacity="0.5"/>
+        <path class="c-line" d="M128,95 Q118,120 95,132" opacity="0.5"/>
+        <path class="c-line" d="M55,132 Q32,118 22,95" opacity="0.5"/>
+        <path class="c-line" d="M22,55 Q35,32 58,22" opacity="0.5"/>
+        <circle class="c-star" cx="75" cy="12" r="2.8"/><circle class="c-star" cx="136" cy="80" r="2.8"/>
+        <circle class="c-star" cx="72" cy="138" r="2.8"/><circle class="c-star" cx="14" cy="68" r="2.8"/>
+        <circle class="c-star" cx="75" cy="75" r="3.2"/>
+        <circle class="c-star" cx="54" cy="54" r="2"/><circle class="c-star" cx="96" cy="54" r="2"/>
+        <circle class="c-star" cx="54" cy="96" r="2"/><circle class="c-star" cx="96" cy="96" r="2"/>
+      </svg>
+    </div>
+
+    <div class="constellation const-pgshso">
+      <svg viewBox="0 0 140 100" xmlns="http://www.w3.org/2000/svg">
+        <ellipse class="c-line" cx="70" cy="48" rx="55" ry="22" transform="rotate(-25 70 48)"/>
+        <ellipse class="c-line" cx="70" cy="48" rx="50" ry="20" transform="rotate(35 70 48)"/>
+        <ellipse class="c-line" cx="70" cy="48" rx="28" ry="28"/>
+        <circle class="c-star" cx="70" cy="48" r="3.5"/>
+        <circle class="c-star" cx="25" cy="35" r="2.2"/><circle class="c-star" cx="115" cy="38" r="2.2"/>
+        <circle class="c-star" cx="40" cy="65" r="2"/><circle class="c-star" cx="100" cy="62" r="2"/>
+        <circle class="c-star" cx="70" cy="20" r="2.5"/><circle class="c-star" cx="70" cy="78" r="2"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="topbar-brand">Предсказания от Уробороса</div>
+    <div class="topbar-hint">Узнай какое предсказание ждёт тебя сегодня</div>
+  </div>
+
+  <div class="main">
+    <div class="deck-section">
+      
+      <div class="carousel-wrap" id="carouselWrap">
+        <div class="carousel" id="carousel"></div>
+        <div class="particles" id="particles"></div>
+      </div>
+
+      <!-- Иконка колоды сбоку -->
+      <div class="deck-fab" id="deckFab" title="Коллекция">
+        <div class="deck-fab-stack">
+          <div class="fab-card"><img src="card-back.png" alt=""></div>
+          <div class="fab-card"><img src="card-back.png" alt=""></div>
+          <div class="fab-card"><img src="card-back.png" alt=""></div>
+        </div>
+        <div class="deck-fab-count"><span id="fabCount">0</span>/12</div>
+      </div>
+    </div>
+
+    <div class="bottom-panel">
+      <div class="welcome-block" id="welcomeBlock">
+        <div class="welcome-title">Предсказание дня</div>
+        <div class="welcome-text">Одно пророчество в сутки. Крути колоду — узнай, что скрывает вселенная.</div>
+        <button class="draw-btn" id="drawBtn">Получить предсказание</button>
+        <div class="timer-info" id="timerInfo">
+          Следующее через: <span id="timerText">--:--:--</span>
+        </div>
+      </div>
+      <div class="result-compact" id="resultCompact">
+        <div class="rc-name" id="rcName"></div>
+        <div class="rc-text" id="rcText"></div>
+        <div class="rc-hint">Нажми на открытую карту или на колоду справа</div>
+        <button class="hide-result-btn" id="hideResultBtn">Скрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Панель коллекции -->
+  <div class="collection-overlay" id="collOverlay"></div>
+  <div class="collection-panel" id="collPanel">
+    <div class="collection-header">
+      <div>
+        <div class="collection-title">Коллекция</div>
+        <div class="collection-count"><span id="panelCount">0</span> / 12</div>
+      </div>
+      <button class="collection-close" id="collClose" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="collection-progress">
+      <div class="collection-progress-fill" id="panelProgress" style="width:0%"></div>
+    </div>
+    <div class="collection-list" id="collList"></div>
+  </div>
+
+  <!-- Модалка карты -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-card" id="modalCard"></div>
+    <div class="modal-info">
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-roman" id="modalRoman"></div>
+      <div class="modal-text" id="modalText"></div>
+      <button class="modal-close" id="modalClose">Закрыть</button>
+    </div>
+  </div>
+
+  
+  <div class="draw-tools" id="drawTools">
+    <button class="draw-btn-tool" id="drawModeBtn" type="button">✦ Созвездие</button>
+    <div class="draw-extra" id="drawExtra" style="display:none">
+      <div class="draw-color-row" id="drawColors">
+        <div class="draw-color active" data-color="#39ff14" style="background:#39ff14" title="Зелёный"></div>
+        <div class="draw-color" data-color="#a8ff3a" style="background:#a8ff3a" title="Лайм"></div>
+        <div class="draw-color" data-color="#4a9eff" style="background:#4a9eff" title="Синий"></div>
+        <div class="draw-color" data-color="#c44dff" style="background:#c44dff" title="Фиолетовый"></div>
+        <div class="draw-color" data-color="#ff6b9d" style="background:#ff6b9d" title="Розовый"></div>
+        <div class="draw-color" data-color="#ffd166" style="background:#ffd166" title="Золотой"></div>
+        <div class="draw-color" data-color="#ffffff" style="background:#ffffff" title="Белый"></div>
+      </div>
+      <input class="draw-label-input" id="drawLabel" type="text" placeholder="Название" maxlength="20" autocomplete="off">
+      <button class="draw-btn-tool" id="drawUndoBtn" type="button">↩ Отмена</button>
+      <button class="draw-btn-tool" id="drawClearBtn" type="button">Очистить</button>
+    </div>
+  </div>
+  <div class="draw-hint-toast" id="drawHint"></div>
+
+  <div class="status-toast" id="toast"></div>
+
+  <script>
+    const CARDS = [
+      { id: 0, name: "Шут", roman: "0", image: "0.jpg",
+        text: "Новый путь открывается перед тобой. Безрассудство принесёт удачу — рискни." },
+      { id: 1, name: "Маг", roman: "I", image: "1.jpg",
+        text: "Сила воли и знания в твоих руках. Всё, что ты задумаешь, исполнится." },
+      { id: 2, name: "Верховная Жрица", roman: "II", image: "2.jpg",
+        text: "Тайны раскроются. Доверься интуиции — ответы уже внутри тебя." },
+      { id: 3, name: "Император", roman: "III", image: "3.jpg",
+        text: "Структура и власть. Возьми контроль над ситуацией — порядок принесёт победу." },
+      { id: 4, name: "Влюблённые", roman: "IV", image: "4.jpg",
+        text: "Выбор сердца. Союз или решение, которое изменит судьбу." },
+      { id: 5, name: "Сила", roman: "V", image: "5.jpg",
+        text: "Кротость сильнее ярости. Укроти бурю внутри — и внешний мир покорится." },
+      { id: 6, name: "Монах", roman: "VI", image: "6.jpg",
+        text: "Уединение принесёт ясность. Отойди от шума, чтобы услышать истину." },
+      { id: 7, name: "Колесо Фортуны", roman: "VII", image: "7.jpg",
+        text: "Судьба крутит колесо. Перемены неизбежны — прими их с достоинством." },
+      { id: 8, name: "Звезда", roman: "VIII", image: "8.jpg",
+        text: "Решившись совершить прыжок веры, постарайтесь сперва взять разгон." },
+      { id: 9, name: "Жизнь", roman: "IX", image: "9.jpg",
+        text: "Жизнь цветёт, когда ты её принимаешь. Расти, расцветай, не бойся перемен." },
+      { id: 10, name: "Демон", roman: "X", image: "10.jpg",
+        text: "Цепи, которые ты сам себе создал. Осознай зависимость — и освободись." },
+      { id: 11, name: "Вечный покой", roman: "XI", image: "11.jpg",
+        text: "Держась за прошлое, будущего не коснёшься." }
+    ];
+
+    const CARD_BACK = "card-back.png";
+    const TOTAL = 12;
+    const COOLDOWN_MS = 12 * 60 * 60 * 1000;
+    const LS = {
+      lastDraw: 'uroboros_last_draw',
+      lastCard: 'uroboros_last_card',
+      unlocked: 'uroboros_unlocked'
+    };
+
+    function getUnlocked() {
+      try { return JSON.parse(localStorage.getItem(LS.unlocked) || '[]'); }
+      catch { return []; }
+    }
+    function setUnlocked(arr) { localStorage.setItem(LS.unlocked, JSON.stringify(arr)); }
+    function unlockCard(id) {
+      const u = getUnlocked();
+      if (!u.includes(id)) { u.push(id); setUnlocked(u); }
+      updateUI();
+    }
+    function canDraw() {
+      const last = +localStorage.getItem(LS.lastDraw) || 0;
+      return Date.now() - last >= COOLDOWN_MS;
+    }
+    function remainingMs() {
+      const last = +localStorage.getItem(LS.lastDraw) || 0;
+      return Math.max(0, COOLDOWN_MS - (Date.now() - last));
+    }
+    function formatTime(ms) {
+      const s = Math.floor(ms / 1000);
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return [h, m, sec].map(function(n) { return String(n).padStart(2, '0'); }).join(':');
+    }
+    function toast(msg, ms) {
+      ms = ms || 2200;
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('visible');
+      setTimeout(function() { el.classList.remove('visible'); }, ms);
+    }
+    function sleep(ms) { return new Promise(function(r) { setTimeout(r, ms); }); }
+
+    /* ===== Starfield + custom constellations ===== */
+    (function initSky() {
+      const canvas = document.getElementById('stars');
+      const ctx = canvas.getContext('2d');
+      let w, h;
+      const stars = [];
+      const shooting = [];
+      const FADE_MS = 4500, RESPAWN_MS = 6000;
+      const LS_LINES = 'uroboros_user_lines';
+      const LS_USER_STARS = 'uroboros_user_stars';
+
+      // user constellation lines: [{a, b, color?, label?}] using stable ids
+      let userLines = [];
+      let userStars = []; // extra placed stars {id, xNorm, yNorm}
+      try { userLines = JSON.parse(localStorage.getItem(LS_LINES) || '[]'); } catch(e) { userLines = []; }
+      try { userStars = JSON.parse(localStorage.getItem(LS_USER_STARS) || '[]'); } catch(e) { userStars = []; }
+
+      let drawMode = false;
+      let selectedId = null; // star.id
+      let nextUserId = 10000 + userStars.length;
+      let currentColor = '#39ff14';
+      let currentLabel = '';
+
+      const drawModeBtn = document.getElementById('drawModeBtn');
+      const drawUndoBtn = document.getElementById('drawUndoBtn');
+      const drawClearBtn = document.getElementById('drawClearBtn');
+      const drawHint = document.getElementById('drawHint');
+      const drawExtra = document.getElementById('drawExtra');
+      const drawLabelInput = document.getElementById('drawLabel');
+      const drawColors = document.getElementById('drawColors');
+
+      function showDrawHint(msg) {
+        if (!drawHint) return;
+        drawHint.textContent = msg;
+        drawHint.classList.add('visible');
+        clearTimeout(showDrawHint._t);
+        showDrawHint._t = setTimeout(function() { drawHint.classList.remove('visible'); }, 2600);
+      }
+
+      function saveLines() { localStorage.setItem(LS_LINES, JSON.stringify(userLines)); }
+      function saveUserStars() { localStorage.setItem(LS_USER_STARS, JSON.stringify(userStars)); }
+
+      function setDrawMode(on) {
+        drawMode = on;
+        if (drawModeBtn) drawModeBtn.classList.toggle('active', on);
+        if (drawExtra) drawExtra.style.display = on ? 'flex' : 'none';
+        if (drawExtra) drawExtra.style.flexDirection = 'column';
+        if (drawExtra) drawExtra.style.gap = '8px';
+        if (drawExtra) drawExtra.style.alignItems = 'center';
+        selectedId = null;
+        canvas.style.cursor = on ? 'crosshair' : 'crosshair';
+        // stop carousel spin & dragging while drawing
+        window.uroborosDrawMode = on;
+        if (typeof autoSpin !== 'undefined') {
+          if (on) {
+            autoSpin = false;
+            velocity = 0;
+          } else {
+            autoSpin = true;
+          }
+        }
+        if (on) showDrawHint('Выбери цвет и название, затем соединяй звёзды');
+        else showDrawHint('Режим рисования выключен');
+      }
+
+      if (drawModeBtn) drawModeBtn.addEventListener('click', function() {
+        setDrawMode(!drawMode);
+      });
+      if (drawColors) {
+        drawColors.querySelectorAll('.draw-color').forEach(function(el) {
+          el.addEventListener('click', function() {
+            drawColors.querySelectorAll('.draw-color').forEach(function(c) { c.classList.remove('active'); });
+            el.classList.add('active');
+            currentColor = el.getAttribute('data-color') || '#39ff14';
+            showDrawHint('Цвет: ' + currentColor);
+          });
+        });
+      }
+      if (drawLabelInput) {
+        drawLabelInput.addEventListener('input', function() {
+          currentLabel = (drawLabelInput.value || '').trim().slice(0, 20);
+        });
+      }
+      if (drawUndoBtn) drawUndoBtn.addEventListener('click', function() {
+        if (userLines.length) {
+          userLines.pop();
+          saveLines();
+          showDrawHint('Линия удалена');
+        } else if (userStars.length) {
+          const last = userStars.pop();
+          saveUserStars();
+          // remove star from stars array
+          for (let i = stars.length - 1; i >= 0; i--) {
+            if (stars[i].id === last.id) { stars.splice(i, 1); break; }
+          }
+          // remove lines involving it
+          userLines = userLines.filter(function(L) { return L.a !== last.id && L.b !== last.id; });
+          saveLines();
+          showDrawHint('Звезда удалена');
+        } else {
+          showDrawHint('Нечего отменять');
+        }
+      });
+      if (drawClearBtn) drawClearBtn.addEventListener('click', function() {
+        userLines = [];
+        saveLines();
+        // remove user-placed stars
+        const ids = {};
+        userStars.forEach(function(s) { ids[s.id] = true; });
+        for (let i = stars.length - 1; i >= 0; i--) {
+          if (ids[stars[i].id]) stars.splice(i, 1);
+        }
+        userStars = [];
+        saveUserStars();
+        selectedId = null;
+        showDrawHint('Ваши созвездия очищены');
+      });
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        if (!stars.length) {
+          const count = Math.min(160, Math.floor(w * h / 6500));
+          for (let i = 0; i < count; i++) stars.push(makeStar(i));
+          // restore user stars
+          userStars.forEach(function(us) {
+            stars.push({
+              id: us.id,
+              x: us.xNorm * w, y: us.yNorm * h,
+              xNorm: us.xNorm, yNorm: us.yNorm,
+              r: 2.2, phase: Math.random() * Math.PI * 2,
+              speed: 0.01, alpha: 1,
+              fading: false, gone: false, respawnAt: 0,
+              user: true
+            });
+          });
+        } else {
+          // reposition by norm if available
+          stars.forEach(function(st) {
+            if (st.xNorm != null) {
+              st.x = st.xNorm * w;
+              st.y = st.yNorm * h;
+            }
+          });
+        }
+      }
+
+      function makeStar(id) {
+        const x = Math.random() * (w || 400);
+        const y = Math.random() * (h || 700);
+        return {
+          id: id,
+          x: x, y: y,
+          xNorm: x / (w || 1), yNorm: y / (h || 1),
+          r: Math.random() * 2.4 + 0.9,
+          phase: Math.random() * Math.PI * 2,
+          speed: Math.random() * 0.012 + 0.003,
+          alpha: 1, fading: false, gone: false, respawnAt: 0,
+          user: false
+        };
+      }
+
+      function spawnShooting() {
+        if (Math.random() > 0.012) return;
+        shooting.push({
+          x: Math.random() * w * 0.8, y: Math.random() * h * 0.4,
+          vx: 3 + Math.random() * 4, vy: 1.5 + Math.random() * 2.5,
+          life: 1, len: 40 + Math.random() * 50
+        });
+      }
+
+      function findStarAt(cx, cy, radius) {
+        radius = radius || 22;
+        let best = null, bestD = radius * radius;
+        stars.forEach(function(st) {
+          if (st.gone) return;
+          const dx = st.x - cx, dy = st.y - cy;
+          const d = dx * dx + dy * dy;
+          if (d < bestD) { bestD = d; best = st; }
+        });
+        return best;
+      }
+
+      function onCanvasPointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const cx = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+        const cy = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+        if (drawMode) {
+          e.preventDefault();
+          let st = findStarAt(cx, cy, 28);
+          if (!st) {
+            // place new user star
+            const id = nextUserId++;
+            const us = { id: id, xNorm: cx / w, yNorm: cy / h };
+            userStars.push(us);
+            saveUserStars();
+            st = {
+              id: id, x: cx, y: cy, xNorm: us.xNorm, yNorm: us.yNorm,
+              r: 2.4, phase: 0, speed: 0.01, alpha: 1,
+              fading: false, gone: false, respawnAt: 0, user: true
+            };
+            stars.push(st);
+            showDrawHint('Звезда поставлена');
+          }
+          if (selectedId == null) {
+            selectedId = st.id;
+            showDrawHint('Выбрана звезда — нажми следующую');
+          } else if (selectedId === st.id) {
+            selectedId = null;
+            showDrawHint('Снято выделение');
+          } else {
+            // add line if not exists
+            const a = selectedId, b = st.id;
+            const exists = userLines.some(function(L) {
+              return (L.a === a && L.b === b) || (L.a === b && L.b === a);
+            });
+            if (!exists) {
+              const line = { a: a, b: b, color: currentColor };
+              if (currentLabel) line.label = currentLabel;
+              userLines.push(line);
+              saveLines();
+              showDrawHint(currentLabel ? ('Линия «' + currentLabel + '» добавлена') : 'Линия созвездия добавлена');
+            } else {
+              showDrawHint('Такая линия уже есть');
+            }
+            selectedId = st.id; // continue chain
+          }
+          return;
+        }
+
+        // normal: click to fade stars
+        stars.forEach(function(st) {
+          if (st.gone || st.fading) return;
+          const dx = st.x - cx, dy = st.y - cy;
+          if (dx * dx + dy * dy < (st.r + 14) * (st.r + 14)) {
+            st.fading = true; st.fadeStart = performance.now();
+          }
+        });
+      }
+
+      canvas.addEventListener('click', onCanvasPointer);
+      // prevent scroll issues when drawing on mobile
+      canvas.addEventListener('touchstart', function(e) {
+        if (drawMode) onCanvasPointer(e);
+      }, { passive: false });
+
+      function starById(id) {
+        for (let i = 0; i < stars.length; i++) {
+          if (stars[i].id === id) return stars[i];
+        }
+        return null;
+      }
+
+      function draw(now) {
+        ctx.clearRect(0, 0, w, h);
+        now = now || performance.now();
+
+        // user constellation lines
+        ctx.lineCap = 'round';
+        const drawnLabels = {};
+        userLines.forEach(function(L) {
+          const sa = starById(L.a), sb = starById(L.b);
+          if (!sa || !sb || sa.gone || sb.gone) return;
+          const col = L.color || '#39ff14';
+          const pulse = 0.4 + 0.3 * Math.abs(Math.sin(now * 0.002));
+          // soft glow
+          ctx.beginPath();
+          ctx.moveTo(sa.x, sa.y);
+          ctx.lineTo(sb.x, sb.y);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = 0.18;
+          ctx.lineWidth = 5;
+          ctx.stroke();
+          // main line
+          ctx.beginPath();
+          ctx.moveTo(sa.x, sa.y);
+          ctx.lineTo(sb.x, sb.y);
+          ctx.strokeStyle = col;
+          ctx.globalAlpha = pulse;
+          ctx.lineWidth = 1.6;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+          // label once per unique name near midpoint
+          if (L.label && !drawnLabels[L.label]) {
+            drawnLabels[L.label] = true;
+            const mx = (sa.x + sb.x) / 2;
+            const my = (sa.y + sb.y) / 2;
+            ctx.font = '12px Shelley Volants, Georgia, serif';
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.9;
+            ctx.textAlign = 'center';
+            ctx.fillText(L.label, mx, my - 8);
+            ctx.globalAlpha = 1;
+          }
+        });
+
+        // selected star ring (use current color)
+        if (selectedId != null) {
+          const sel = starById(selectedId);
+          if (sel && !sel.gone) {
+            ctx.beginPath();
+            ctx.arc(sel.x, sel.y, sel.r + 10, 0, Math.PI * 2);
+            ctx.strokeStyle = currentColor || 'rgba(168, 255, 58, 0.85)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+        }
+
+        stars.forEach(function(st) {
+          if (st.gone) {
+            if (now >= st.respawnAt) {
+              st.gone = false; st.fading = false; st.alpha = 0;
+              if (!st.user) {
+                st.x = Math.random() * w; st.y = Math.random() * h;
+                st.xNorm = st.x / w; st.yNorm = st.y / h;
+              } else {
+                st.x = st.xNorm * w; st.y = st.yNorm * h;
+              }
+              st.appearing = true; st.appearStart = now;
+            }
+            return;
+          }
+          if (st.fading) {
+            st.alpha = Math.max(0, 1 - (now - st.fadeStart) / FADE_MS);
+            if (st.alpha <= 0) {
+              st.gone = true; st.fading = false;
+              st.respawnAt = now + RESPAWN_MS + Math.random() * 4000;
+              return;
+            }
+          } else if (st.appearing) {
+            st.alpha = Math.min(1, (now - st.appearStart) / 1500);
+            if (st.alpha >= 1) st.appearing = false;
+          } else {
+            st.phase += st.speed;
+            const ind = 0.4 + Math.abs(Math.sin(st.phase)) * 0.6;
+            const global = 0.55 + 0.45 * Math.abs(Math.sin(now * 0.0018 + st.x * 0.01));
+            st.alpha = ind * global;
+          }
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.user ? st.r * 1.15 : st.r, 0, Math.PI * 2);
+          ctx.fillStyle = st.user
+            ? ('rgba(200, 255, 120,' + st.alpha + ')')
+            : ('rgba(168, 255, 58,' + st.alpha + ')');
+          ctx.fill();
+          if (st.r > 1.5 && st.alpha > 0.35) {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r * 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(57, 255, 20,' + (st.alpha * 0.12) + ')';
+            ctx.fill();
+          }
+        });
+        spawnShooting();
+        for (let i = shooting.length - 1; i >= 0; i--) {
+          const s = shooting[i];
+          s.x += s.vx; s.y += s.vy; s.life -= 0.018;
+          if (s.life <= 0 || s.x > w + 50) { shooting.splice(i, 1); continue; }
+          const grad = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 8, s.y - s.vy * 8);
+          grad.addColorStop(0, 'rgba(200, 255, 120,' + s.life + ')');
+          grad.addColorStop(1, 'rgba(57, 255, 20, 0)');
+          ctx.beginPath();
+          ctx.moveTo(s.x, s.y);
+          ctx.lineTo(s.x - s.vx * (s.len / 5), s.y - s.vy * (s.len / 5));
+          ctx.strokeStyle = grad; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.stroke();
+        }
+        requestAnimationFrame(draw);
+      }
+      window.addEventListener('resize', resize);
+      resize();
+      requestAnimationFrame(draw);
+    })();
+
+    /* ===== Carousel ===== */
+    const carousel = document.getElementById('carousel');
+    const cardEls = [];
+    let rotationY = 0, velocity = 0, isDragging = false, lastX = 0;
+    let autoSpin = true, autoSpinSpeed = 0.28, radius = 210;
+
+    function buildCarousel() {
+      carousel.innerHTML = '';
+      cardEls.length = 0;
+      const unlocked = getUnlocked();
+      const n = CARDS.length;
+      const angleStep = 360 / n;
+      for (let i = 0; i < n; i++) {
+        const c = CARDS[i];
+        const open = unlocked.includes(c.id);
+        const el = document.createElement('div');
+        el.className = 'carousel-card' + (open ? ' open' : ' locked');
+        el.dataset.id = c.id;
+        if (open && c.image) {
+          el.innerHTML = '<img src="' + c.image + '" alt="' + c.name + '" draggable="false">';
+        } else if (open) {
+          el.innerHTML = '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:1.8rem;color:var(--gold)">✦</div>';
+        } else {
+          el.innerHTML = '<img src="' + CARD_BACK + '" alt="" draggable="false"><div class="lock-badge">🔒</div>';
+        }
+        el.style.transform = 'rotateY(' + (i * angleStep) + 'deg) translateZ(' + radius + 'px)';
+        el.addEventListener('click', function() {
+          if (Math.abs(velocity) > 0.9) return;
+          onCardTap(c.id);
+        });
+        carousel.appendChild(el);
+        cardEls.push(el);
+      }
+      applyRotation();
+    }
+
+    function applyRotation() {
+      carousel.style.transform = 'translate(-50%, -50%) rotateY(' + rotationY + 'deg)';
+      const n = CARDS.length, step = 360 / n;
+      cardEls.forEach(function(el, i) {
+        let a = (i * step + rotationY) % 360;
+        if (a > 180) a -= 360;
+        if (a < -180) a += 360;
+        const facing = Math.cos(a * Math.PI / 180);
+        el.style.opacity = 0.3 + Math.max(0, facing) * 0.7;
+        el.style.zIndex = Math.round(50 + facing * 50);
+      });
+    }
+
+    function tick() {
+      if (!isDragging) {
+        if (autoSpin) velocity = autoSpinSpeed;
+        else { velocity *= 0.94; if (Math.abs(velocity) < 0.02) velocity = 0; }
+        rotationY += velocity;
+      }
+      applyRotation();
+      requestAnimationFrame(tick);
+    }
+
+    const wrap = document.getElementById('carouselWrap');
+    function onPointerDown(x) {
+      if (window.uroborosDrawMode) return;
+      isDragging = true; autoSpin = false; lastX = x; velocity = 0;
+    }
+    function onPointerMove(x) {
+      if (window.uroborosDrawMode || !isDragging) return;
+      const dx = x - lastX; lastX = x;
+      const delta = dx * 0.5; rotationY += delta; velocity = delta;
+    }
+    function onPointerUp() {
+      if (!isDragging) return;
+      isDragging = false;
+      setTimeout(function() {
+        if (!window.uroborosDrawMode && !isDragging && Math.abs(velocity) < 0.35) autoSpin = true;
+      }, 2200);
+    }
+    wrap.addEventListener('touchstart', function(e) { onPointerDown(e.touches[0].clientX); }, { passive: true });
+    wrap.addEventListener('touchmove', function(e) { onPointerMove(e.touches[0].clientX); }, { passive: true });
+    wrap.addEventListener('touchend', onPointerUp);
+    wrap.addEventListener('touchcancel', onPointerUp);
+    wrap.addEventListener('mousedown', function(e) { e.preventDefault(); onPointerDown(e.clientX); });
+    window.addEventListener('mousemove', function(e) { onPointerMove(e.clientX); });
+    window.addEventListener('mouseup', onPointerUp);
+
+    /* ===== Collection panel ===== */
+    function openCollection() {
+      document.getElementById('collOverlay').classList.add('visible');
+      document.getElementById('collPanel').classList.add('open');
+      renderCollectionList();
+    }
+    function closeCollection() {
+      document.getElementById('collOverlay').classList.remove('visible');
+      document.getElementById('collPanel').classList.remove('open');
+    }
+    document.getElementById('deckFab').addEventListener('click', openCollection);
+    document.getElementById('collClose').addEventListener('click', closeCollection);
+    document.getElementById('collOverlay').addEventListener('click', closeCollection);
+
+    function renderCollectionList() {
+      const unlocked = getUnlocked();
+      const n = unlocked.length;
+      document.getElementById('panelCount').textContent = n;
+      document.getElementById('panelProgress').style.width = (n / TOTAL * 100) + '%';
+      const list = document.getElementById('collList');
+      list.innerHTML = CARDS.map(function(c) {
+        const open = unlocked.includes(c.id);
+        let thumb;
+        if (open && c.image) thumb = '<img src="' + c.image + '" alt="">';
+        else if (open) thumb = '<div class="thumb-lock">✦</div>';
+        else thumb = '<img src="' + CARD_BACK + '" alt="" style="filter:brightness(0.45)"><div class="thumb-lock" style="position:absolute;inset:0">🔒</div>';
+        return '<div class="coll-item ' + (open ? 'open' : 'locked') + '" data-id="' + c.id + '">' +
+          '<div class="coll-thumb" style="position:relative">' + thumb + '</div>' +
+          '<div class="coll-info">' +
+            '<div class="coll-name">' + c.name + '</div>' +
+            '<div class="coll-roman">' + c.roman + '</div>' +
+            '<div class="coll-status ' + (open ? 'open-s' : 'locked-s') + '">' +
+              (open ? 'Открыта · нажми' : 'Закрыта') +
+            '</div>' +
+          '</div></div>';
+      }).join('');
+      list.querySelectorAll('.coll-item.open').forEach(function(el) {
+        el.addEventListener('click', function() {
+          onCardTap(+el.dataset.id);
+        });
+      });
+    }
+
+    function updateCounts() {
+      const n = getUnlocked().length;
+      document.getElementById('fabCount').textContent = n;
+    }
+
+    /* ===== Modal ===== */
+    function onCardTap(id) {
+      const unlocked = getUnlocked();
+      if (!unlocked.includes(id)) { toast('Карта ещё закрыта'); return; }
+      const card = CARDS.find(function(c) { return c.id === id; });
+      if (!card) return;
+      openModal(card);
+    }
+    function openModal(card) {
+      const cardEl = document.getElementById('modalCard');
+      if (card.image) cardEl.innerHTML = '<img src="' + card.image + '" alt="' + card.name + '">';
+      else cardEl.innerHTML = '<div class="placeholder">✦</div>';
+      document.getElementById('modalName').textContent = card.name;
+      document.getElementById('modalRoman').textContent = card.roman;
+      document.getElementById('modalText').textContent = card.text;
+      document.getElementById('modal').classList.add('visible');
+    }
+    function closeModal() { document.getElementById('modal').classList.remove('visible'); }
+    document.getElementById('modalClose').addEventListener('click', closeModal);
+    document.getElementById('modal').addEventListener('click', function(e) {
+      if (e.target === this) closeModal();
+    });
+
+    function updateUI() {
+      updateCounts();
+      buildCarousel();
+      if (document.getElementById('collPanel').classList.contains('open')) {
+        renderCollectionList();
+      }
+    }
+
+    function updateCooldownUI() {
+      const btn = document.getElementById('drawBtn');
+      const timer = document.getElementById('timerInfo');
+      if (canDraw()) {
+        timer.classList.remove('visible');
+        btn.disabled = false;
+        btn.textContent = 'Получить предсказание';
+      } else {
+        timer.classList.add('visible');
+        document.getElementById('timerText').textContent = formatTime(remainingMs());
+        btn.disabled = true;
+        btn.textContent = 'Уже получено сегодня';
+      }
+    }
+    setInterval(updateCooldownUI, 1000);
+
+    function spawnParticles(count) {
+      const box = document.getElementById('particles');
+      for (let i = 0; i < count; i++) {
+        const p = document.createElement('div');
+        p.className = 'particle';
+        const angle = Math.random() * Math.PI * 2;
+        const r = 50 + Math.random() * 110;
+        p.style.left = '50%'; p.style.top = '50%';
+        box.appendChild(p);
+        p.animate([
+          { opacity: 0, transform: 'translate(0,0) scale(0.4)' },
+          { opacity: 0.9, transform: 'translate(' + (Math.cos(angle)*r*0.4) + 'px,' + (Math.sin(angle)*r*0.4) + 'px) scale(1)', offset: 0.3 },
+          { opacity: 0, transform: 'translate(' + (Math.cos(angle)*r) + 'px,' + (Math.sin(angle)*r) + 'px) scale(0)' }
+        ], { duration: 900 + Math.random() * 700, delay: Math.random() * 200, easing: 'ease-out', fill: 'forwards' });
+        setTimeout(function() { p.remove(); }, 1800);
+      }
+    }
+
+    async function drawPrediction() {
+      if (!canDraw()) return;
+      document.getElementById('drawBtn').disabled = true;
+      toast('Уроборос всматривается…');
+      autoSpin = true; autoSpinSpeed = 2.8; spawnParticles(16);
+      await sleep(900);
+      toast('Карты крутятся…');
+      autoSpinSpeed = 4.5; spawnParticles(12);
+      await sleep(1100);
+      const chosen = CARDS[Math.floor(Math.random() * CARDS.length)];
+      localStorage.setItem(LS.lastDraw, Date.now());
+      localStorage.setItem(LS.lastCard, chosen.id);
+      unlockCard(chosen.id);
+      autoSpinSpeed = 0.28;
+      const idx = CARDS.findIndex(function(c) { return c.id === chosen.id; });
+      rotationY = -idx * (360 / CARDS.length);
+      velocity = 0; autoSpin = false;
+      spawnParticles(20);
+      toast('Судьба выбрана: ' + chosen.name);
+      showResult(chosen);
+      updateCooldownUI();
+      setTimeout(function() { autoSpin = true; }, 4000);
+    }
+
+    function showResult(card) {
+      document.getElementById('welcomeBlock').style.display = 'none';
+      document.getElementById('rcName').textContent = card.name + '  ·  ' + card.roman;
+      document.getElementById('rcText').textContent = card.text;
+      document.getElementById('resultCompact').classList.add('visible');
+    }
+    function hideResult() {
+      document.getElementById('resultCompact').classList.remove('visible');
+      document.getElementById('welcomeBlock').style.display = 'block';
+      updateCooldownUI();
+    }
+    function restoreLast() {
+      if (!canDraw()) {
+        const id = +localStorage.getItem(LS.lastCard);
+        if (!isNaN(id) && CARDS[id]) showResult(CARDS[id]);
+      }
+    }
+
+    document.getElementById('drawBtn').addEventListener('click', drawPrediction);
+    document.getElementById('hideResultBtn').addEventListener('click', hideResult);
+
+    function fitRadius() {
+      const ww = window.innerWidth;
+      radius = Math.min(250, Math.max(180, ww * 0.48));
+      buildCarousel();
+    }
+    window.addEventListener('resize', fitRadius);
+    fitRadius();
+    updateCounts();
+    updateCooldownUI();
+    restoreLast();
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

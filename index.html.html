@@ -551,6 +551,12 @@
     }
   </style>
 </head>
+<script src="https://unpkg.com/@vkontakte/vk-bridge/dist/browser.min.js"></script>
+<script>
+  if (window.vkBridge) {
+    vkBridge.send('VKWebAppInit');
+  }
+</script>
 <body>
   <div class="sky" id="sky">
     <canvas id="stars"></canvas>
